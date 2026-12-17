@@ -8,7 +8,7 @@
 4. Done. It now works fully offline. Test it: turn on airplane mode and open it.
 
 ## Updating
-Edit content.js (guides) or index.html, then change VERSION in sw.js (e.g. lifeline-v2)
+Edit content.js / content-extra.js (guides), figures.js (diagrams) or index.html, then change VERSION in sw.js (e.g. lifeline-v2)
 so the phone picks up the new files next time it is online.
 
 ## First-time setup in the app

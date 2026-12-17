@@ -8,8 +8,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#0d0f12;--card:#171a1f;--card2:#1f232a;--fg:#f2f3f5;--muted:#9aa1ab;--line:#2a2f37;--accent:#ff7a1a;--danger:#ff4d3d;--ok:#3ecf8e;--warnbg:#3a1512}
-body.red{--bg:#000;--card:#120303;--card2:#1c0505;--fg:#ff6a5c;--muted:#b0403a;--line:#3a0c0c;--accent:#ff3b2f;--danger:#ff3b2f;--ok:#d9473c;--warnbg:#2a0606}
+:root{--water:#12384a;--leaf:#5c4f2a;--bg:#0d0f12;--card:#171a1f;--card2:#1f232a;--fg:#f2f3f5;--muted:#9aa1ab;--line:#2a2f37;--accent:#ff7a1a;--danger:#ff4d3d;--ok:#3ecf8e;--warnbg:#3a1512}
+body.red{--water:#1c0505;--leaf:#3a0c0c;--bg:#000;--card:#120303;--card2:#1c0505;--fg:#ff6a5c;--muted:#b0403a;--line:#3a0c0c;--accent:#ff3b2f;--danger:#ff3b2f;--ok:#d9473c;--warnbg:#2a0606}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,Roboto,sans-serif}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -79,6 +79,15 @@ nav a.on{color:var(--accent)}
 .log li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 .medcard{border:3px solid var(--danger)}
 .medcard dt{color:var(--muted);font-size:13px;margin-top:8px}.medcard dd{margin:0;font-size:20px;font-weight:700}
+.fig{margin:6px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.fig .s{stroke:var(--fg);fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.fig .m{stroke:var(--muted);fill:none;stroke-width:3;stroke-linecap:round}
+.fig .af{stroke:var(--accent);fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.fig .a{fill:var(--accent)}.fig .mf{fill:var(--card2)}.fig .leaf{fill:var(--leaf)}.fig .w{fill:var(--water)}
+.fig .t{fill:var(--fg);font:600 13px system-ui;stroke:none}
+details .fig{margin-top:10px}
 .hl{background:var(--accent);color:#000;border-radius:3px;padding:0 2px}
 .armed{position:relative;outline:4px solid var(--fg);outline-offset:2px}
 .armed::after{content:attr(data-armtext);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;background:rgba(0,0,0,.94);color:#fff;font-weight:800;font-size:16px;line-height:1.2;border-radius:inherit;animation:armp 1s ease-in-out infinite}
@@ -103,14 +112,21 @@ nav a.on{color:var(--accent)}
 <div id="overlay"></div>
 
 <script src="content.js"></script>
+<script src="content-extra.js"></script>
+<script src="figures.js"></script>
 <script>
 "use strict";
 // ---------- state ----------
 const KEY='lifeline.v1';
 const DEFAULT_BAG=['Water: 1 gallon (4 L) per person per day, 3 days','Non-perishable food for 3 days','Manual can opener','Flashlight + spare batteries','Battery or hand-crank radio','First aid kit','Prescription meds (7 days) + copies of prescriptions','Glasses / contacts','Phone charger + power bank','Cash in small bills','Copies of ID, insurance, key documents (waterproof bag)','Whistle','N95 / dust masks','Change of clothes + sturdy shoes','Warm blanket or emergency blanket','Rain poncho','Multi-tool / wrench to turn off utilities','Plastic sheeting + duct tape','Wet wipes, garbage bags, toilet paper','Hygiene items','Local paper map','Spare keys','Pet food, leash, carrier'];
+const CAR_KIT=['Jumper cables or jump starter','Flashlight + spare batteries','First aid kit','Water (a few liters)','Non-perishable snacks','Warm blanket / emergency blankets','Phone charging cable + car charger','Reflective triangles or flares','Ice scraper + small shovel (winter)','Sand or cat litter for traction (winter)','Tire inflator / sealant, spare tire checked','Tow strap','Window breaker + seatbelt cutter (within driver\'s reach)','Paper road map','Warm clothes, hat, gloves, boots','Rain poncho','Multi-tool','Duct tape','Whistle'];
+const EDC_KIT=['Phone (charged)','Small flashlight','Power bank + cable','Whistle','Multi-tool or pocket knife (where legal)','Lighter','Cash in small bills','ID + emergency contact card','Essential personal medications','A few bandages + antiseptic wipes','N95 mask','Pen + small notepad'];
+const FAK_KIT=['Adhesive bandages, assorted sizes','Gauze pads (3×3 in and 4×4 in)','Rolled gauze bandage','Adhesive medical tape','Elastic (ACE) bandage','Triangular bandage','Tourniquet','Trauma shears','Tweezers (fine-tipped)','Disposable gloves','Antiseptic wipes','Antibiotic ointment','Hydrocortisone cream','Burn dressing or burn gel','Instant cold packs','Emergency (space) blanket','CPR face shield','Thermometer','Pain relievers','Antihistamine','Personal prescription meds','Epinephrine auto-injector (if prescribed)','First aid guide (this app!)'];
+const KITS={bag:{t:'🎒 Go-bag',items:DEFAULT_BAG},car:{t:'🚗 Car kit',items:CAR_KIT},edc:{t:'👝 Everyday carry',items:EDC_KIT},fak:{t:'🩹 First-aid kit',items:FAK_KIT}};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 S=Object.assign({num:'911',poison:'1-800-222-1222',contacts:[],med:{},plan:{},bag:{checked:{},custom:[],removed:[]},supplies:[],saved:[],log:[],red:false},S);
+if(!S.kits)S.kits={};if(!S.kits.bag)S.kits.bag=S.bag;for(const k of Object.keys(KITS))if(!S.kits[k])S.kits[k]={checked:{},custom:[],removed:[]};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=s=>document.querySelector(s);
 const app=$('#app');
@@ -164,7 +180,7 @@ function go(){
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===(route==='a'||route==='cat'?'browse':route==='tool'?'tools':route)));
   $('#back').style.display=route==='home'?'none':'';
   window.scrollTo(0,0);
-  const v={home,browse,cat:()=>cat(arg),a:()=>article(arg),tools,tool:()=>tool(arg),saved,me,search:()=>home(decodeURIComponent(arg||''))}[route]||home;
+  const v={home,browse,cat:()=>cat(arg),sit:()=>sit(arg),a:()=>article(arg),tools,tool:()=>tool(arg),saved,me,search:()=>home(decodeURIComponent(arg||''))}[route]||home;
   v();
 }
 window.addEventListener('hashchange',go);
@@ -177,15 +193,18 @@ function home(q=''){
   const quick=['cpr','choking','bleeding','burns','stroke','heart','allergy','water'].map(byId);
   app.innerHTML=callbar()+`<input class="search" id="q" type="search" placeholder="Search: bleeding, flood, water…" autocomplete="off" value="${esc(q)}"><div id="res"></div>
   <div id="homebody"><h2>Urgent</h2><div class="tiles">${quick.map(a=>`<a class="tile" href="#/a/${a.id}"><span class="em">${a.e}</span>${esc(a.t)}</a>`).join('')}</div>
+  <h2>What's happening?</h2><div class="tiles">${SITS.map(x=>`<a class="tile" href="#/sit/${x.id}"><span class="em">${x.e}</span>${esc(x.t)}</a>`).join('')}</div>
   <h2>Tools</h2><div class="tiles tools">${TOOLS.map(t=>`<a class="tile" href="#/tool/${t.id}"><span class="em">${t.e}</span>${esc(t.t)}</a>`).join('')}</div>
   ${S.contacts.length?`<h2>My contacts</h2><div class="list">${S.contacts.map(c=>`<a href="${telHref(c.phone)}"><span class="em">📞</span><div>${esc(c.name)}<small>${c.rel?esc(c.rel)+' · ':''}${esc(c.phone)}</small></div></a>`).join('')}</div>`:''}
-  <h2>Browse</h2><div class="list">${Object.entries(CATS).map(([k,v])=>`<a href="#/cat/${k}"><span class="em">${{aid:'🩹',dis:'🌪️',home:'🏠',surv:'🏕️'}[k]}</span><div>${v}<small>${ART.filter(a=>a.c===k).length} guides</small></div></a>`).join('')}</div></div>`;
+  <h2>Browse</h2><div class="list">${Object.entries(CATS).map(([k,v])=>`<a href="#/cat/${k}"><span class="em">${{aid:'🩹',dis:'🌪️',home:'🏠',surv:'🏕️',danger:'⚠️',prep:'🧠'}[k]}</span><div>${v}<small>${ART.filter(a=>a.c===k).length} guides</small></div></a>`).join('')}</div></div>`;
   const qi=$('#q');
   const run=()=>{const v=qi.value;const r=search(v);$('#homebody').style.display=v.trim()?'none':'';
     $('#res').innerHTML=!v.trim()?'':r.length?`<h2>Results</h2><div class="list">${r.map(d=>d.type==='a'?`<a href="#/a/${d.a.id}"><span class="em">${d.a.e}</span><div>${esc(d.a.t)}<small>${esc(snippet(d,v))}</small></div></a>`:`<a href="#/tool/${d.a.id}"><span class="em">${d.a.e}</span><div>${esc(d.a.t)}<small>Tool</small></div></a>`).join('')}</div>`:`<p class="muted">Nothing found for “${esc(v)}”. Try a simpler word, or browse the guides.</p>`;
     history.replaceState(null,'',v.trim()?'#/search/'+encodeURIComponent(v):'#/')};
   qi.oninput=run;if(q)run();
 }
+function sit(id){const x=SITS.find(s=>s.id===id);if(!x){home();return}setTitle(x.t);app.innerHTML=(id==='hurt'?callbar():'')+listOf(x.ids.map(byId).filter(Boolean))}
+function figHtml(id){const f=FIG[id];return f?`<figure class="fig" style="margin-left:0;margin-right:0">${f.svg}<figcaption>${esc(f.cap)}</figcaption></figure>`:''}
 function browse(){setTitle('Guides');app.innerHTML=Object.entries(CATS).map(([k,v])=>`<h2>${v}</h2>`+listOf(ART.filter(a=>a.c===k))).join('')}
 function cat(k){setTitle(CATS[k]||'Guides');app.innerHTML=listOf(ART.filter(a=>a.c===k))}
 function listOf(arr){return `<div class="list">${arr.map(a=>`<a href="#/a/${a.id}"><span class="em">${a.e}</span><div>${esc(a.t)}</div></a>`).join('')}</div>`}
@@ -195,11 +214,13 @@ function article(id){
   const tl=a.tool&&a.tool!=='call'?TOOLS.find(t=>t.id===a.tool):null;
   app.innerHTML=`${a.c==='aid'||a.warn?callbar():''}
   ${a.warn?`<div class="warn">⚠️ ${esc(a.warn)}</div>`:''}
+  ${a.fig?figHtml(a.fig):''}
   <ol class="steps">${a.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
   ${a.dont?`<h2>Don't</h2><ul class="dont">${a.dont.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
-  ${(a.more||[]).map(m=>`<details><summary>${esc(m.h)}</summary><ul>${m.i.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>`).join('')}
+  ${(a.more||[]).map(m=>`<details><summary>${esc(m.h)}</summary>${m.fig?figHtml(m.fig):''}<ul>${m.i.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>`).join('')}
   <div class="row" style="margin-top:16px">${tl?`<a class="btn" href="#/tool/${tl.id}" style="text-decoration:none">${tl.e} Open ${esc(tl.t)}</a>`:''}
-  <button class="btn ghost" id="sv">${sv?'★ Saved':'☆ Save'}</button></div>
+  ${a.link?`<a class="btn" href="${a.link.href}" style="text-decoration:none">${esc(a.link.label)}</a>`:''}<button class="btn ghost" id="sv">${sv?'★ Saved':'☆ Save'}</button></div>
+  ${a.rel?'<h2>Related</h2>'+listOf(a.rel.map(byId).filter(Boolean)):''}
   <p class="src">Based on guidance from: ${esc(a.s)}. A summary, not a substitute for training or professional help. When in doubt, call emergency services.</p>`;
   $('#sv').onclick=()=>{const i=S.saved.indexOf(id);i>=0?S.saved.splice(i,1):S.saved.push(id);save();article(id)};
 }
@@ -321,10 +342,14 @@ function timer(){
 }
 
 // ---------- me ----------
+let openKits=new Set();
+function kitItems(k){const s=S.kits[k];return KITS[k].items.filter(x=>!s.removed.includes(x)).concat(s.custom)}
+function kitsHtml(){return Object.keys(KITS).map(k=>{const s=S.kits[k],it=kitItems(k),d=it.filter(x=>s.checked[x]).length;
+ return `<details data-kit="${k}" ${openKits.has(k)?'open':''}><summary>${KITS[k].t} <span class="pill">${d}/${it.length}</span></summary>${it.map(x=>`<label class="chk ${s.checked[x]?'done':''}"><input type="checkbox" data-k="${k}" data-item="${esc(x)}" ${s.checked[x]?'checked':''}><span>${esc(x)}</span><button class="x" data-k="${k}" data-rm="${esc(x)}" title="Remove">✕</button></label>`).join('')}
+ <div class="row" style="margin-top:10px"><input data-addin="${k}" placeholder="Add item…" style="flex:1"><button class="btn" data-add="${k}">Add</button></div>
+ <div class="row" style="margin-top:8px"><button class="btn ghost" data-unc="${k}">Uncheck all</button><button class="btn ghost" data-reset="${k}">Restore defaults</button></div></details>`}).join('')}
 function me(){
   setTitle('Me');const m=S.med,p=S.plan;
-  const bagItems=DEFAULT_BAG.filter(x=>!S.bag.removed.includes(x)).concat(S.bag.custom);
-  const done=bagItems.filter(x=>S.bag.checked[x]).length;
   const now=Date.now(),D=864e5;
   const sup=S.supplies.slice().sort((a,b)=>(a.exp||'9')>(b.exp||'9')?1:-1);
   app.innerHTML=`
@@ -341,10 +366,7 @@ function me(){
   <h2>Family emergency plan</h2>
   <div class="card">${[['near','Meeting place near home'],['far','Meeting place outside neighborhood'],['out','Out-of-area contact (name & phone)'],['school','Schools / workplaces & their plans'],['pets','Pets plan'],['notes','Other notes (utility shutoffs, hidden key…)']].map(([k,l])=>`<label>${l}</label><textarea data-plan="${k}">${esc(p[k]||'')}</textarea>`).join('')}</div>
 
-  <h2>Go-bag checklist <span class="pill">${done}/${bagItems.length}</span></h2>
-  <div class="card">${bagItems.map(x=>`<label class="chk ${S.bag.checked[x]?'done':''}"><input type="checkbox" data-bag="${esc(x)}" ${S.bag.checked[x]?'checked':''}><span>${esc(x)}</span><button class="x" data-rmbag="${esc(x)}" title="Remove">✕</button></label>`).join('')}
-   <div class="row" style="margin-top:10px"><input id="bi" placeholder="Add item…" style="flex:1"><button class="btn" id="badd">Add</button></div>
-   <div class="row" style="margin-top:8px"><button class="btn ghost" id="bunc">Uncheck all</button><button class="btn ghost" id="breset">Restore defaults</button></div></div>
+  <h2>Kit checklists</h2>${kitsHtml()}
 
   <h2>Supplies & expiry dates</h2>
   <div class="card">${sup.map(s=>{const d=s.exp?new Date(s.exp+'T00:00').getTime():0;const tag=!d?'':d<now?'<span class="pill bad">expired</span>':d-now<60*D?'<span class="pill soon">soon</span>':'';return `<div class="chk"><span style="flex:1">${esc(s.name)}${s.qty?` <span class="muted">× ${esc(s.qty)}</span>`:''}<br><small class="muted">${s.exp?'Expires '+esc(s.exp):'No expiry'}</small></span>${tag}<button class="x" data-rmsup="${S.supplies.indexOf(s)}">✕</button></div>`}).join('')||'<p class="muted">Track water, food, batteries, meds and first aid items.</p>'}
@@ -361,11 +383,12 @@ function me(){
   $('#cadd').onclick=()=>{const n=$('#cn').value.trim(),ph=$('#cp').value.trim();if(!n||!ph)return alert('Name and phone needed');S.contacts.push({name:n,rel:$('#cr').value.trim(),phone:ph});save();me()};
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.preventDefault();if(confirm('Remove this contact?')){S.contacts.splice(+b.dataset.del,1);save();me()}});
   app.querySelectorAll('[data-sms]').forEach(b=>b.onclick=e=>{e.preventDefault();location.href='sms:'+S.contacts[+b.dataset.sms].phone.replace(/[^0-9+]/g,'')});
-  app.querySelectorAll('[data-bag]').forEach(c=>c.onchange=()=>{S.bag.checked[c.dataset.bag]=c.checked;save();me()});
-  app.querySelectorAll('[data-rmbag]').forEach(b=>b.onclick=e=>{e.preventDefault();const x=b.dataset.rmbag;const ci=S.bag.custom.indexOf(x);if(ci>=0)S.bag.custom.splice(ci,1);else S.bag.removed.push(x);delete S.bag.checked[x];save();me()});
-  $('#badd').onclick=()=>{const v=$('#bi').value.trim();if(v){S.bag.custom.push(v);save();me()}};
-  $('#bunc').onclick=()=>{S.bag.checked={};save();me()};
-  $('#breset').onclick=()=>{S.bag.removed=[];save();me()};
+  app.querySelectorAll('details[data-kit]').forEach(d=>d.ontoggle=()=>d.open?openKits.add(d.dataset.kit):openKits.delete(d.dataset.kit));
+  app.querySelectorAll('[data-item]').forEach(c=>c.onchange=()=>{S.kits[c.dataset.k].checked[c.dataset.item]=c.checked;save();me()});
+  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=e=>{e.preventDefault();const k=S.kits[b.dataset.k],x=b.dataset.rm,ci=k.custom.indexOf(x);if(ci>=0)k.custom.splice(ci,1);else k.removed.push(x);delete k.checked[x];save();me()});
+  app.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add,v=app.querySelector(`[data-addin="${k}"]`).value.trim();if(v){S.kits[k].custom.push(v);save();me()}});
+  app.querySelectorAll('[data-unc]').forEach(b=>b.onclick=()=>{S.kits[b.dataset.unc].checked={};save();me()});
+  app.querySelectorAll('[data-reset]').forEach(b=>b.onclick=()=>{S.kits[b.dataset.reset].removed=[];save();me()});
   $('#sadd').onclick=()=>{const n=$('#sn').value.trim();if(!n)return;S.supplies.push({name:n,qty:$('#sq').value.trim(),exp:$('#se').value});save();me()};
   app.querySelectorAll('[data-rmsup]').forEach(b=>b.onclick=()=>{S.supplies.splice(+b.dataset.rmsup,1);save();me()});
   $('#num').onchange=e=>{S.num=e.target.value.trim()||'911';save()};
