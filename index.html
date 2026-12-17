@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<title>Lifeline</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0d0f12;--card:#171a1f;--card2:#1f232a;--fg:#f2f3f5;--muted:#9aa1ab;--line:#2a2f37;--accent:#ff7a1a;--danger:#ff4d3d;--ok:#3ecf8e;--warnbg:#3a1512}
+body.red{--bg:#000;--card:#120303;--card2:#1c0505;--fg:#ff6a5c;--muted:#b0403a;--line:#3a0c0c;--accent:#ff3b2f;--danger:#ff3b2f;--ok:#d9473c;--warnbg:#2a0606}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,-apple-system,Roboto,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1;letter-spacing:.5px}
+header .back{background:none;border:0;color:var(--fg);font-size:26px;padding:0 6px 0 0;cursor:pointer}
+.bat{font-size:14px;color:var(--muted)}
+.iconbtn{background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:10px;padding:6px 10px;font-size:15px}
+main{padding:14px;max-width:720px;margin:0 auto}
+.callbar{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:12px}
+.call{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--danger);color:#fff;text-decoration:none;font-weight:800;font-size:22px;border-radius:14px;padding:16px 10px;min-height:64px}
+.call.sec{background:var(--card2);color:var(--fg);font-size:15px;font-weight:700;border:1px solid var(--line);text-align:center}
+body.red .call{color:#000}
+.search{width:100%;font-size:19px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);outline:none}
+.search:focus{border-color:var(--accent)}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:78px;display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:700;font-size:17px;line-height:1.2}
+.tile .em{font-size:28px}
+.tiles.tools{grid-template-columns:repeat(3,1fr)}
+.tiles.tools .tile{flex-direction:column;justify-content:center;text-align:center;font-size:14px;gap:4px;min-height:84px}
+.list a{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:18px}
+.list a .em{font-size:24px;width:32px;text-align:center}
+.list a small{display:block;color:var(--muted);font-size:13px}
+.list{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.list a:last-child{border-bottom:0}
+.warn{background:var(--warnbg);border-left:5px solid var(--danger);padding:12px 14px;border-radius:10px;font-weight:700;margin:6px 0 14px}
+ol.steps{padding:0;margin:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 58px;margin-bottom:10px;position:relative;font-size:19px}
+ol.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#000;font-weight:800;display:flex;align-items:center;justify-content:center}
+.dont{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.dont li{margin:6px 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+summary{font-weight:700;cursor:pointer}
+.src{color:var(--muted);font-size:13px;margin-top:18px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--accent);color:#000;border:0;border-radius:12px;padding:12px 16px;font-size:17px;font-weight:800;cursor:pointer}
+.btn.ghost{background:var(--card2);color:var(--fg);border:1px solid var(--line)}
+.btn.big{width:100%;padding:18px;font-size:22px}
+.btn.danger{background:var(--danger);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,textarea,select{width:100%;font:inherit;font-size:17px;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:70px}
+.chk{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:17px}
+.chk input{width:26px;height:26px;flex:none;accent-color:var(--accent)}
+.chk.done span{color:var(--muted);text-decoration:line-through}
+.chk .x{margin-left:auto;background:none;border:0;color:var(--muted);font-size:20px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--muted);margin-left:6px}
+.pill.bad{background:var(--danger);color:#fff}.pill.soon{background:var(--accent);color:#000}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav a{color:var(--muted);text-decoration:none;text-align:center;padding:9px 0 10px;font-size:12px}
+nav a b{display:block;font-size:22px;font-weight:400}
+nav a.on{color:var(--accent)}
+.big-num{font-size:84px;font-weight:800;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.pulse{width:200px;height:200px;border-radius:50%;margin:20px auto;background:var(--card2);border:6px solid var(--accent);display:flex;align-items:center;justify-content:center;transition:transform .08s}
+.pulse.hit{transform:scale(.88);background:var(--accent);color:#000}
+#overlay{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;padding:30px}
+#overlay.show{display:flex}
+#overlay button{font-size:20px}
+.dial{width:260px;height:260px;margin:20px auto;border-radius:50%;border:4px solid var(--line);position:relative;background:var(--card)}
+.dial .rose{position:absolute;inset:0;transition:transform .15s linear}
+.dial .rose span{position:absolute;left:50%;top:50%;font-weight:800;font-size:22px;transform-origin:0 0}
+.dial .needle{position:absolute;left:50%;top:14px;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:40px solid var(--danger);transform:translateX(-50%)}
+.log li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.medcard{border:3px solid var(--danger)}
+.medcard dt{color:var(--muted);font-size:13px;margin-top:8px}.medcard dd{margin:0;font-size:20px;font-weight:700}
+.hl{background:var(--accent);color:#000;border-radius:3px;padding:0 2px}
+.armed{position:relative;outline:4px solid var(--fg);outline-offset:2px}
+.armed::after{content:attr(data-armtext);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;background:rgba(0,0,0,.94);color:#fff;font-weight:800;font-size:16px;line-height:1.2;border-radius:inherit;animation:armp 1s ease-in-out infinite}
+@keyframes armp{50%{background:rgba(70,0,0,.96)}}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="back" aria-label="Back" style="display:none">‹</button>
+  <h1 id="title">Lifeline</h1>
+  <span class="bat" id="bat"></span>
+  <button class="iconbtn" id="redbtn" title="Night / red mode">🔴</button>
+</header>
+<main id="app"></main>
+<nav id="nav">
+  <a href="#/" data-r="home"><b>🏠</b>Home</a>
+  <a href="#/browse" data-r="browse"><b>📖</b>Guides</a>
+  <a href="#/tools" data-r="tools"><b>🧰</b>Tools</a>
+  <a href="#/saved" data-r="saved"><b>⭐</b>Saved</a>
+  <a href="#/me" data-r="me"><b>👤</b>Me</a>
+</nav>
+<div id="overlay"></div>
+
+<script src="content.js"></script>
+<script>
+"use strict";
+// ---------- state ----------
+const KEY='lifeline.v1';
+const DEFAULT_BAG=['Water: 1 gallon (4 L) per person per day, 3 days','Non-perishable food for 3 days','Manual can opener','Flashlight + spare batteries','Battery or hand-crank radio','First aid kit','Prescription meds (7 days) + copies of prescriptions','Glasses / contacts','Phone charger + power bank','Cash in small bills','Copies of ID, insurance, key documents (waterproof bag)','Whistle','N95 / dust masks','Change of clothes + sturdy shoes','Warm blanket or emergency blanket','Rain poncho','Multi-tool / wrench to turn off utilities','Plastic sheeting + duct tape','Wet wipes, garbage bags, toilet paper','Hygiene items','Local paper map','Spare keys','Pet food, leash, carrier'];
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S=Object.assign({num:'911',poison:'1-800-222-1222',contacts:[],med:{},plan:{},bag:{checked:{},custom:[],removed:[]},supplies:[],saved:[],log:[],red:false},S);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const telHref=n=>'tel:'+String(n).replace(/[^0-9+*#]/g,'');
+const byId=id=>ART.find(a=>a.id===id);
+
+// ---------- red mode / battery ----------
+function applyRed(){document.body.classList.toggle('red',!!S.red);document.querySelector('meta[name=theme-color]').content=S.red?'#000000':'#0d0f12'}
+$('#redbtn').onclick=()=>{S.red=!S.red;save();applyRed()};
+applyRed();
+if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>$('#bat').textContent=(b.charging?'⚡':'🔋')+Math.round(b.level*100)+'%';u();b.onlevelchange=u;b.onchargingchange=u}).catch(()=>{});
+$('#back').onclick=()=>history.length>1?history.back():(location.hash='#/');
+
+// ---------- search ----------
+const TOOLS=[
+ {id:'flash',t:'Flashlight',e:'🔦',k:'flashlight torch light dark'},
+ {id:'sos',t:'SOS strobe',e:'🆘',k:'sos strobe signal flash morse rescue help'},
+ {id:'siren',t:'Siren & whistle',e:'📢',k:'siren whistle alarm loud noise signal help'},
+ {id:'cpr',t:'CPR beat',e:'🫀',k:'cpr metronome beat compressions rhythm'},
+ {id:'compass',t:'Compass',e:'🧭',k:'compass north direction navigation'},
+ {id:'timer',t:'Timer & event log',e:'⏱️',k:'timer stopwatch log tourniquet time seizure countdown'}
+];
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[];for(let i=0;i<=a.length;i++){d[i]=[i]}for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const DOCS=ART.map(a=>({type:'a',a,title:a.t.toLowerCase(),tags:a.k.toLowerCase(),body:[a.warn||'',...(a.steps||[]),...(a.dont||[]),...((a.more||[]).flatMap(m=>[m.h,...m.i]))].join(' ').toLowerCase()}))
+ .concat(TOOLS.map(t=>({type:'t',a:t,title:t.t.toLowerCase(),tags:t.k,body:''})));
+const VOCAB=[...new Set(DOCS.flatMap(d=>(d.title+' '+d.tags+' '+d.body).match(/[a-z]{4,}/g)||[]))];
+function expand(w){const out=new Set([w]);for(const g of SYN)if(g.includes(w))g.forEach(x=>out.add(x));return out}
+function search(q){
+  q=q.toLowerCase().trim();if(!q)return[];
+  let words=q.split(/[^a-z0-9]+/).filter(w=>w.length>1);
+  const scores=new Map();
+  for(const w0 of words){
+    let terms=expand(w0);
+    const hit=DOCS.some(d=>[...terms].some(t=>d.title.includes(t)||d.tags.includes(t)||d.body.includes(t)));
+    if(!hit&&w0.length>=4){const max=w0.length>=7?2:1;for(const v of VOCAB)if(lev(w0,v)<=max)expand(v).forEach(x=>terms.add(x))}
+    for(const d of DOCS){let s=0;for(const t of terms){if(d.title.includes(t))s+=10;if(d.tags.includes(t))s+=6;if(d.body.includes(t))s+=2}
+      if(s)scores.set(d,(scores.get(d)||0)+s+(scores.has(d)?5:0))}
+  }
+  if(DOCS.some(d=>d.title.includes(q)))for(const d of DOCS)if(d.title.includes(q))scores.set(d,(scores.get(d)||0)+30);
+  return [...scores.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0]).slice(0,15);
+}
+function snippet(d,q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);const a=d.a;const all=[a.warn,...(a.steps||[])].filter(Boolean);const s=all.find(x=>w.some(t=>x.toLowerCase().includes(t)))||all[0]||'';return s.length>110?s.slice(0,110)+'…':s}
+
+// ---------- router ----------
+let cleanup=null;
+function go(){
+  if(cleanup){try{cleanup()}catch(e){}cleanup=null}
+  const h=location.hash.slice(2)||'';const [r,arg]=h.split('/');
+  const route=r||'home';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===(route==='a'||route==='cat'?'browse':route==='tool'?'tools':route)));
+  $('#back').style.display=route==='home'?'none':'';
+  window.scrollTo(0,0);
+  const v={home,browse,cat:()=>cat(arg),a:()=>article(arg),tools,tool:()=>tool(arg),saved,me,search:()=>home(decodeURIComponent(arg||''))}[route]||home;
+  v();
+}
+window.addEventListener('hashchange',go);
+function setTitle(t){$('#title').textContent=t;document.title=t==='Lifeline'?t:t+' · Lifeline'}
+
+// ---------- views ----------
+function callbar(){return `<div class="callbar"><a class="call" href="${telHref(S.num)}">📞 Call ${esc(S.num)}</a><a class="call sec" href="${telHref(S.poison)}">☠️ Poison<br>${esc(S.poison)}</a></div>`}
+function home(q=''){
+  setTitle('Lifeline');
+  const quick=['cpr','choking','bleeding','burns','stroke','heart','allergy','water'].map(byId);
+  app.innerHTML=callbar()+`<input class="search" id="q" type="search" placeholder="Search: bleeding, flood, water…" autocomplete="off" value="${esc(q)}"><div id="res"></div>
+  <div id="homebody"><h2>Urgent</h2><div class="tiles">${quick.map(a=>`<a class="tile" href="#/a/${a.id}"><span class="em">${a.e}</span>${esc(a.t)}</a>`).join('')}</div>
+  <h2>Tools</h2><div class="tiles tools">${TOOLS.map(t=>`<a class="tile" href="#/tool/${t.id}"><span class="em">${t.e}</span>${esc(t.t)}</a>`).join('')}</div>
+  ${S.contacts.length?`<h2>My contacts</h2><div class="list">${S.contacts.map(c=>`<a href="${telHref(c.phone)}"><span class="em">📞</span><div>${esc(c.name)}<small>${c.rel?esc(c.rel)+' · ':''}${esc(c.phone)}</small></div></a>`).join('')}</div>`:''}
+  <h2>Browse</h2><div class="list">${Object.entries(CATS).map(([k,v])=>`<a href="#/cat/${k}"><span class="em">${{aid:'🩹',dis:'🌪️',home:'🏠',surv:'🏕️'}[k]}</span><div>${v}<small>${ART.filter(a=>a.c===k).length} guides</small></div></a>`).join('')}</div></div>`;
+  const qi=$('#q');
+  const run=()=>{const v=qi.value;const r=search(v);$('#homebody').style.display=v.trim()?'none':'';
+    $('#res').innerHTML=!v.trim()?'':r.length?`<h2>Results</h2><div class="list">${r.map(d=>d.type==='a'?`<a href="#/a/${d.a.id}"><span class="em">${d.a.e}</span><div>${esc(d.a.t)}<small>${esc(snippet(d,v))}</small></div></a>`:`<a href="#/tool/${d.a.id}"><span class="em">${d.a.e}</span><div>${esc(d.a.t)}<small>Tool</small></div></a>`).join('')}</div>`:`<p class="muted">Nothing found for “${esc(v)}”. Try a simpler word, or browse the guides.</p>`;
+    history.replaceState(null,'',v.trim()?'#/search/'+encodeURIComponent(v):'#/')};
+  qi.oninput=run;if(q)run();
+}
+function browse(){setTitle('Guides');app.innerHTML=Object.entries(CATS).map(([k,v])=>`<h2>${v}</h2>`+listOf(ART.filter(a=>a.c===k))).join('')}
+function cat(k){setTitle(CATS[k]||'Guides');app.innerHTML=listOf(ART.filter(a=>a.c===k))}
+function listOf(arr){return `<div class="list">${arr.map(a=>`<a href="#/a/${a.id}"><span class="em">${a.e}</span><div>${esc(a.t)}</div></a>`).join('')}</div>`}
+function article(id){
+  const a=byId(id);if(!a){home();return}
+  setTitle(a.t);const sv=S.saved.includes(id);
+  const tl=a.tool&&a.tool!=='call'?TOOLS.find(t=>t.id===a.tool):null;
+  app.innerHTML=`${a.c==='aid'||a.warn?callbar():''}
+  ${a.warn?`<div class="warn">⚠️ ${esc(a.warn)}</div>`:''}
+  <ol class="steps">${a.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  ${a.dont?`<h2>Don't</h2><ul class="dont">${a.dont.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
+  ${(a.more||[]).map(m=>`<details><summary>${esc(m.h)}</summary><ul>${m.i.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></details>`).join('')}
+  <div class="row" style="margin-top:16px">${tl?`<a class="btn" href="#/tool/${tl.id}" style="text-decoration:none">${tl.e} Open ${esc(tl.t)}</a>`:''}
+  <button class="btn ghost" id="sv">${sv?'★ Saved':'☆ Save'}</button></div>
+  <p class="src">Based on guidance from: ${esc(a.s)}. A summary, not a substitute for training or professional help. When in doubt, call emergency services.</p>`;
+  $('#sv').onclick=()=>{const i=S.saved.indexOf(id);i>=0?S.saved.splice(i,1):S.saved.push(id);save();article(id)};
+}
+function saved(){setTitle('Saved');const arr=S.saved.map(byId).filter(Boolean);app.innerHTML=arr.length?listOf(arr):'<p class="muted">Tap ☆ Save on any guide to keep it here for quick access.</p>'}
+function tools(){setTitle('Tools');app.innerHTML=`<div class="tiles tools">${TOOLS.map(t=>`<a class="tile" href="#/tool/${t.id}"><span class="em">${t.e}</span>${esc(t.t)}</a>`).join('')}</div>`}
+
+// ---------- shared helpers ----------
+let AC=null;function ac(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function beep(freq=1000,dur=.06,vol=.6,type='square'){const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+dur+.02)}
+let wl=null;async function wake(on){try{if(on&&'wakeLock' in navigator){wl=await navigator.wakeLock.request('screen')}else if(wl){await wl.release();wl=null}}catch(e){}}
+let torchTrack=null;
+async function torchInit(){if(torchTrack)return true;try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});const t=st.getVideoTracks()[0];const caps=t.getCapabilities?t.getCapabilities():{};if(!caps.torch){t.stop();return false}torchTrack=t;return true}catch(e){return false}}
+async function torch(on){if(!torchTrack)return;try{await torchTrack.applyConstraints({advanced:[{torch:on}]})}catch(e){}}
+function torchStop(){if(torchTrack){torch(false);torchTrack.stop();torchTrack=null}}
+function overlay(html,bg){const o=$('#overlay');o.style.background=bg||'#fff';o.innerHTML=html;o.classList.add('show');return o}
+function overlayOff(){const o=$('#overlay');o.classList.remove('show');o.innerHTML=''}
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const clock=t=>new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+
+// ---------- tools ----------
+function tool(id){const t=TOOLS.find(x=>x.id===id);if(!t){tools();return}setTitle(t.t);({flash,sos,siren,cpr,compass,timer})[id]()}
+
+function flash(){
+  app.innerHTML=`<p class="muted">Uses your camera's LED. If it isn't available, the screen becomes a white light.</p>
+  <button class="btn big" id="on">Turn on LED</button><div style="height:10px"></div><button class="btn big ghost" id="scr">Screen light</button><p id="msg" class="muted"></p>`;
+  let on=false;
+  $('#on').onclick=async()=>{if(!await torchInit()){$('#msg').textContent='LED torch not available here — using screen light.';screen();return}on=!on;await torch(on);$('#on').textContent=on?'Turn off LED':'Turn on LED'};
+  const screen=()=>{wake(true);overlay(`<button class="btn ghost" id="off">Tap to close</button>`,S.red?'#ff2a1a':'#fff');$('#off').onclick=()=>{overlayOff();wake(false)}};
+  $('#scr').onclick=screen;
+  cleanup=()=>{torchStop();overlayOff();wake(false)};
+}
+
+function sos(){
+  app.innerHTML=`<p class="muted">Flashes SOS in Morse (··· — — — ···) on the screen and the LED if available. Point the screen or flash toward searchers.</p>
+  <label><input type="checkbox" id="beep" style="width:auto"> Also beep</label>
+  <div style="height:10px"></div><button class="btn big danger" id="go">Start SOS</button>`;
+  let timer=null,running=false;
+  const U=220,seq=[];const add=(on,u)=>seq.push([on,u*U]);
+  for(const L of ['s','o','s']){for(let i=0;i<3;i++){add(1,L==='s'?1:3);if(i<2)add(0,1)}add(0,3)}seq[seq.length-1][1]=7*U;
+  const stop=()=>{running=false;clearTimeout(timer);torch(false);torchStop();overlayOff();wake(false)};
+  $('#go').onclick=async()=>{
+    running=true;wake(true);const hasT=await torchInit();const doBeep=$('#beep').checked;
+    const o=overlay(`<button class="btn ghost" id="st">Stop SOS</button>`,'#000');$('#st').onclick=stop;
+    let i=0;const step=()=>{if(!running)return;const [on,d]=seq[i];o.style.background=on?(S.red?'#ff2a1a':'#fff'):'#000';if(hasT)torch(!!on);if(on&&doBeep)beep(1800,d/1000*.9,.5,'sine');i=(i+1)%seq.length;timer=setTimeout(step,d)};step();
+  };
+  cleanup=stop;
+}
+
+function siren(){
+  app.innerHTML=`<p class="muted">Turn your volume all the way up. High-pitched sound carries farther than your voice.</p>
+  <button class="btn big danger" id="sir">Siren</button><div style="height:10px"></div>
+  <button class="btn big" id="whi">Whistle: 3 blasts (distress)</button><div style="height:10px"></div>
+  <button class="btn big ghost" id="stp">Stop</button>`;
+  let nodes=[],iv=null;
+  const stop=()=>{nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[];clearInterval(iv);iv=null};
+  $('#sir').onclick=()=>{stop();const c=ac(),o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain();o.type='square';o.frequency.value=1600;l.frequency.value=.6;lg.gain.value=700;l.connect(lg).connect(o.frequency);g.gain.value=.7;o.connect(g).connect(c.destination);o.start();l.start();nodes=[o,l]};
+  $('#whi').onclick=()=>{stop();const blasts=()=>{[0,1,2].forEach(i=>setTimeout(()=>iv&&beep(3200,.55,.8,'square'),i*800));if(navigator.vibrate)navigator.vibrate([550,250,550,250,550])};iv=setInterval(blasts,4400);blasts()};
+  $('#stp').onclick=stop;cleanup=stop;
+}
+
+function cpr(){
+  app.innerHTML=`<div class="warn">Call emergency services first. Push hard and fast in the center of the chest.</div>
+  <div class="row"><label style="margin:0"><input type="radio" name="m" value="h" checked style="width:auto"> Hands-only</label>
+  <label style="margin:0"><input type="radio" name="m" value="b" style="width:auto"> 30 : 2 (trained)</label></div>
+  <div class="pulse" id="p"><span class="big-num" id="n">0</span></div>
+  <p class="center" id="hint">110 per minute · at least 2 in (5 cm) deep</p>
+  <p class="center muted" id="el">0:00</p>
+  <button class="btn big" id="go">Start</button>
+  <p class="src"><a href="#/a/cpr" style="color:inherit">Read the CPR steps</a></p>`;
+  let iv=null,cnt=0,t0=0,pause=0,tick=null;
+  const BPM=110;
+  const beat=()=>{if(Date.now()<pause)return;if($('#hint').dataset.b){$('#hint').textContent='110 per minute · at least 2 in (5 cm) deep';delete $('#hint').dataset.b}
+    cnt++;const breaths=document.querySelector('input[name=m]:checked').value==='b';
+    $('#n').textContent=cnt;beep(1000,.05,.7);
+    const p=$('#p');p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),90);if(navigator.vibrate)navigator.vibrate(30);
+    if(breaths&&cnt>=30){cnt=0;pause=Date.now()+5000;$('#hint').textContent='GIVE 2 BREATHS';$('#hint').dataset.b=1;$('#n').textContent='💨';setTimeout(()=>beep(600,.25,.7),300)}};
+  const stop=()=>{clearInterval(iv);clearInterval(tick);iv=null;wake(false)};
+  $('#go').onclick=()=>{if(iv){stop();$('#go').textContent='Start';return}cnt=0;t0=Date.now();wake(true);iv=setInterval(beat,60000/BPM);tick=setInterval(()=>$('#el').textContent=fmt(Date.now()-t0)+' elapsed · swap rescuers every 2 min',1000);$('#go').textContent='Stop';beat()};
+  cleanup=stop;
+}
+
+function compass(){
+  app.innerHTML=`<div class="dial"><div class="needle"></div><div class="rose" id="rose"></div></div>
+  <div class="big-num" id="deg">--°</div><p class="center" id="dir" style="font-size:24px;font-weight:800">&nbsp;</p>
+  <p class="muted center" id="cmsg">Hold the phone flat, away from metal and magnets. If it seems wrong, move the phone in a figure-8 to calibrate.</p>`;
+  const rose=$('#rose');const R=105;
+  rose.innerHTML=['N','E','S','W'].map((d,i)=>{const a=i*90*Math.PI/180;return `<span style="transform:translate(${Math.sin(a)*R}px,${-Math.cos(a)*R}px) translate(-50%,-50%);color:${d==='N'?'var(--danger)':'var(--fg)'}">${d}</span>`}).join('');
+  const names=['N','NE','E','SE','S','SW','W','NW'];let got=false;
+  const h=e=>{let hd=null;if(e.webkitCompassHeading!=null)hd=e.webkitCompassHeading;else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))hd=360-e.alpha;if(hd==null)return;
+    hd=(hd+(screen.orientation?screen.orientation.angle:0)+360)%360;got=true;rose.style.transform=`rotate(${-hd}deg)`;$('#deg').textContent=Math.round(hd)+'°';$('#dir').textContent=names[Math.round(hd/45)%8]};
+  window.addEventListener('deviceorientationabsolute',h);window.addEventListener('deviceorientation',h);
+  const to=setTimeout(()=>{if(!got)$('#cmsg').textContent='No compass sensor found on this device, or it is blocked. Use the sun or stars instead (see Finding direction).'},2500);
+  cleanup=()=>{window.removeEventListener('deviceorientationabsolute',h);window.removeEventListener('deviceorientation',h);clearTimeout(to)};
+}
+
+let cd={end:0,iv:null,alarm:null};
+function timer(){
+  app.innerHTML=`<h2>Event log</h2><p class="muted" style="margin-top:0">Tap to record the time. Responders need to know when these happened.</p>
+  <div class="tiles">${['Tourniquet on','Symptoms started','Seizure started','Medication given','CPR started','Called emergency'].map(l=>`<button class="tile" data-l="${l}" style="font:inherit;font-weight:700;cursor:pointer">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-top:10px"><input id="cl" placeholder="Custom event…" style="flex:1"><button class="btn" id="ca">Log</button></div>
+  <ul class="log" id="log" style="list-style:none;padding:0"></ul><button class="btn ghost" id="clr">Clear log</button>
+  <h2>Countdown</h2><div class="big-num" id="cdn">0:00</div>
+  <div class="row" style="justify-content:center;margin:10px 0">${[1,3,10,20,30].map(m=>`<button class="btn ghost" data-m="${m}">${m} min</button>`).join('')}</div>
+  <div class="row"><input id="cm" type="number" min="1" placeholder="Minutes" style="flex:1"><button class="btn" id="cs">Start</button><button class="btn danger" id="cx">Stop</button></div>`;
+  const drawLog=()=>{$('#log').innerHTML=S.log.slice().reverse().map(e=>`<li><span><b>${esc(e.l)}</b><br><span class="muted">${clock(e.t)}</span></span><span class="big" style="font-variant-numeric:tabular-nums">${fmt(Date.now()-e.t)} ago</span></li>`).join('')||'<li class="muted">Nothing logged yet.</li>'};
+  const add=l=>{S.log.push({l,t:Date.now()});save();drawLog();if(navigator.vibrate)navigator.vibrate(60)};
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>add(b.dataset.l));
+  $('#ca').onclick=()=>{const v=$('#cl').value.trim();if(v){add(v);$('#cl').value=''}};
+  $('#clr').onclick=()=>{if(confirm('Clear the event log?')){S.log=[];save();drawLog()}};
+  const startCd=m=>{stopAlarm();cd.end=Date.now()+m*60000;wake(true)};
+  const stopAlarm=()=>{clearInterval(cd.alarm);cd.alarm=null};
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>startCd(+b.dataset.m));
+  $('#cs').onclick=()=>{const m=parseFloat($('#cm').value);if(m>0)startCd(m)};
+  $('#cx').onclick=()=>{cd.end=0;stopAlarm();wake(false)};
+  const tk=()=>{drawLog();const left=cd.end-Date.now();$('#cdn').textContent=cd.end?fmt(left):'0:00';
+    if(cd.end&&left<=0){cd.end=0;$('#cdn').textContent="TIME'S UP";cd.alarm=setInterval(()=>{beep(2000,.3,.8);if(navigator.vibrate)navigator.vibrate(300)},700)}};
+  tk();const iv=setInterval(tk,1000);
+  cleanup=()=>{clearInterval(iv)};
+}
+
+// ---------- me ----------
+function me(){
+  setTitle('Me');const m=S.med,p=S.plan;
+  const bagItems=DEFAULT_BAG.filter(x=>!S.bag.removed.includes(x)).concat(S.bag.custom);
+  const done=bagItems.filter(x=>S.bag.checked[x]).length;
+  const now=Date.now(),D=864e5;
+  const sup=S.supplies.slice().sort((a,b)=>(a.exp||'9')>(b.exp||'9')?1:-1);
+  app.innerHTML=`
+  <h2>Medical ID — show to responders</h2>
+  <div class="card medcard"><dl style="margin:0">
+   ${[['Name',m.name],['Date of birth',m.dob],['Blood type',m.blood],['Allergies',m.allergies],['Medications',m.meds],['Conditions',m.cond],['Notes',m.notes]].map(([k,v])=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'').join('')||'<p class="muted">Fill in below.</p>'}
+  </dl></div>
+  <details><summary>Edit medical ID</summary>${[['name','Name'],['dob','Date of birth'],['blood','Blood type'],['allergies','Allergies'],['meds','Medications & doses'],['cond','Medical conditions'],['notes','Other notes (organ donor, devices, doctor…)']].map(([k,l])=>`<label>${l}</label><input data-med="${k}" value="${esc(m[k]||'')}">`).join('')}</details>
+
+  <h2>Emergency contacts</h2>
+  <div class="list">${S.contacts.map((c,i)=>`<a href="${telHref(c.phone)}"><span class="em">📞</span><div style="flex:1">${esc(c.name)}<small>${c.rel?esc(c.rel)+' · ':''}${esc(c.phone)}</small></div><span class="pill" data-sms="${i}">SMS</span><span class="pill" data-del="${i}">✕</span></a>`).join('')||'<p class="muted" style="padding:0 14px">No contacts yet.</p>'}</div>
+  <div class="card" style="margin-top:10px"><label>Name</label><input id="cn"><label>Relationship</label><input id="cr"><label>Phone</label><input id="cp" type="tel"><div style="height:10px"></div><button class="btn" id="cadd">Add contact</button></div>
+
+  <h2>Family emergency plan</h2>
+  <div class="card">${[['near','Meeting place near home'],['far','Meeting place outside neighborhood'],['out','Out-of-area contact (name & phone)'],['school','Schools / workplaces & their plans'],['pets','Pets plan'],['notes','Other notes (utility shutoffs, hidden key…)']].map(([k,l])=>`<label>${l}</label><textarea data-plan="${k}">${esc(p[k]||'')}</textarea>`).join('')}</div>
+
+  <h2>Go-bag checklist <span class="pill">${done}/${bagItems.length}</span></h2>
+  <div class="card">${bagItems.map(x=>`<label class="chk ${S.bag.checked[x]?'done':''}"><input type="checkbox" data-bag="${esc(x)}" ${S.bag.checked[x]?'checked':''}><span>${esc(x)}</span><button class="x" data-rmbag="${esc(x)}" title="Remove">✕</button></label>`).join('')}
+   <div class="row" style="margin-top:10px"><input id="bi" placeholder="Add item…" style="flex:1"><button class="btn" id="badd">Add</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn ghost" id="bunc">Uncheck all</button><button class="btn ghost" id="breset">Restore defaults</button></div></div>
+
+  <h2>Supplies & expiry dates</h2>
+  <div class="card">${sup.map(s=>{const d=s.exp?new Date(s.exp+'T00:00').getTime():0;const tag=!d?'':d<now?'<span class="pill bad">expired</span>':d-now<60*D?'<span class="pill soon">soon</span>':'';return `<div class="chk"><span style="flex:1">${esc(s.name)}${s.qty?` <span class="muted">× ${esc(s.qty)}</span>`:''}<br><small class="muted">${s.exp?'Expires '+esc(s.exp):'No expiry'}</small></span>${tag}<button class="x" data-rmsup="${S.supplies.indexOf(s)}">✕</button></div>`}).join('')||'<p class="muted">Track water, food, batteries, meds and first aid items.</p>'}
+   <label>Item</label><input id="sn"><div class="row"><div style="flex:1"><label>Qty</label><input id="sq"></div><div style="flex:2"><label>Expires</label><input id="se" type="date"></div></div>
+   <div style="height:10px"></div><button class="btn" id="sadd">Add supply</button></div>
+
+  <h2>Settings</h2>
+  <div class="card"><label>Emergency number</label><input id="num" value="${esc(S.num)}" type="tel"><label>Poison control</label><input id="poi" value="${esc(S.poison)}" type="tel">
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="exp">Export backup</button><label class="btn ghost" style="margin:0;color:var(--fg)">Import backup<input type="file" id="imp" accept="application/json" style="display:none"></label></div></div>
+  <p class="src">Everything here stays on this phone only. Export a backup now and then.</p>`;
+
+  app.querySelectorAll('[data-med]').forEach(i=>i.onchange=()=>{S.med[i.dataset.med]=i.value.trim();save();me()});
+  app.querySelectorAll('[data-plan]').forEach(i=>i.oninput=()=>{S.plan[i.dataset.plan]=i.value;save()});
+  $('#cadd').onclick=()=>{const n=$('#cn').value.trim(),ph=$('#cp').value.trim();if(!n||!ph)return alert('Name and phone needed');S.contacts.push({name:n,rel:$('#cr').value.trim(),phone:ph});save();me()};
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=e=>{e.preventDefault();if(confirm('Remove this contact?')){S.contacts.splice(+b.dataset.del,1);save();me()}});
+  app.querySelectorAll('[data-sms]').forEach(b=>b.onclick=e=>{e.preventDefault();location.href='sms:'+S.contacts[+b.dataset.sms].phone.replace(/[^0-9+]/g,'')});
+  app.querySelectorAll('[data-bag]').forEach(c=>c.onchange=()=>{S.bag.checked[c.dataset.bag]=c.checked;save();me()});
+  app.querySelectorAll('[data-rmbag]').forEach(b=>b.onclick=e=>{e.preventDefault();const x=b.dataset.rmbag;const ci=S.bag.custom.indexOf(x);if(ci>=0)S.bag.custom.splice(ci,1);else S.bag.removed.push(x);delete S.bag.checked[x];save();me()});
+  $('#badd').onclick=()=>{const v=$('#bi').value.trim();if(v){S.bag.custom.push(v);save();me()}};
+  $('#bunc').onclick=()=>{S.bag.checked={};save();me()};
+  $('#breset').onclick=()=>{S.bag.removed=[];save();me()};
+  $('#sadd').onclick=()=>{const n=$('#sn').value.trim();if(!n)return;S.supplies.push({name:n,qty:$('#sq').value.trim(),exp:$('#se').value});save();me()};
+  app.querySelectorAll('[data-rmsup]').forEach(b=>b.onclick=()=>{S.supplies.splice(+b.dataset.rmsup,1);save();me()});
+  $('#num').onchange=e=>{S.num=e.target.value.trim()||'911';save()};
+  $('#poi').onchange=e=>{S.poison=e.target.value.trim();save()};
+  $('#exp').onclick=()=>{const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lifeline-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+  $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(confirm('Replace your data with this backup?')){S=Object.assign(S,d);save();applyRed();me()}}catch(x){alert('That file is not a valid backup.')}})};
+}
+
+// ---------- two-tap guard for anything that leaves the app (calls, SMS) ----------
+let armedEl=null,armTimer=null;
+function disarm(){if(armedEl){armedEl.classList.remove('armed');armedEl.removeAttribute('data-armtext')}armedEl=null;clearTimeout(armTimer)}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-del]'))return;
+  const el=e.target.closest('[data-sms]')||e.target.closest('a[href^="tel:"],a[href^="sms:"]');
+  if(!el)return;
+  if(el===armedEl){disarm();return}            // second tap: let it through
+  e.preventDefault();e.stopPropagation();       // first tap: just highlight
+  disarm();armedEl=el;el.classList.add('armed');
+  const num=el.dataset.sms!=null?'':decodeURIComponent((el.getAttribute('href')||'').replace(/^tel:/,''));
+  el.dataset.armtext=el.dataset.sms!=null?'Again':'Tap again to call '+num;
+  if(navigator.vibrate)navigator.vibrate(40);
+  armTimer=setTimeout(disarm,4000);
+},true);
+window.addEventListener('hashchange',disarm);
+
+go();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
