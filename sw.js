@@ -1,6 +1,6 @@
 // Lifeline service worker: caches everything so the app works fully offline.
 // Bump VERSION whenever you change any file, so phones pick up the update.
-const VERSION = 'lifeline-v2';
+const VERSION = 'lifeline-v3';
 const FILES = ['./', './index.html', './content.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
